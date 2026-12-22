@@ -668,9 +668,9 @@ def octo_to_ellipsoid_labels(points, distances, shape, up_sample=1, scale=[1,1,1
 
         # compute the centroid of the octohedron
         centroid = [0,0,0]
-        centroid[2]=(point[2]-dx2+point[2]+dx1)/2
-        centroid[1]=(point[1]-dy2+point[1]+dy1)/2
-        centroid[0]=(point[0]-dz2+point[0]+dz1)/2
+        centroid[2]=(scale[2]*point[2]-dx2+scale[2]*point[2]+dx1)/2
+        centroid[1]=(scale[1]*point[1]-dy2+scale[1]*point[1]+dy1)/2
+        centroid[0]=(scale[0]*point[0]-dz2+scale[0]*point[0]+dz1)/2
 
         # size of bounding box surrounding the ellipsoid
         size = [math.ceil(dz),math.ceil(dy),math.ceil(dx)]
