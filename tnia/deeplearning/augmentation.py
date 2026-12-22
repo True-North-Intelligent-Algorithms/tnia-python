@@ -503,5 +503,64 @@ def uber_augmenter_im_bb(im, bbs, do_vertical_flip=True, do_horizontal_flip=True
     im_aug = augmented['image']
     boxes_aug = augmented['bboxes']
 
-    return im_aug, boxes_aug 
+    return im_aug, boxes_aug
 
+def add_background_to_dense_mask(img, mask, method='dense', bright_background=False, existing_background=False, percentile=10, radius=15):
+    """
+    Adds a background class (label 1) to a mask, in pixels that are 0 (unlabeled)
+
+    Args:
+        img (np array): the image the mask belongs to
+        mask (np array): the mask, 0 = unlabeled
+        method (str, optional): 'dense' (all unlabeled pixels), 'otsu', 'percentile' or 'local_otsu'. Defaults to 'dense'.
+        bright_background (bool, optional): background is brighter than the objects. Defaults to False.
+        existing_background (bool, optional): label 1 is already background. If False, pixels labeled 1 are moved to a new label first. Defaults to False.
+        percentile (int, optional): for 'percentile', the darkest (or brightest) percent of pixels becomes background. Defaults to 10.
+        radius (int, optional): for 'local_otsu', radius of the neighbourhood. Defaults to 15.
+
+    Returns:
+        np array: the mask with the background class added
+    """
+    mask = mask.copy()
+
+    if not existing_background:
+        # if there is not existing background, then if any pixels are labeled 1
+        # they represent objects, so we need to change the index for these labels
+        mask[mask==1] = mask.max()+1
+
+    if method=='dense':
+        # set all 0 values to 1
+        mask[mask==0] = 1
+    elif method=='otsu':
+        from skimage.filters import threshold_otsu
+        thresh = threshold_otsu(img)
+        if bright_background:
+            # only set background where there is currently no object (mask == 0)
+            mask[np.logical_and(img>thresh, mask==0)] = 1
+        else:
+            # only set background where there is currently no object (mask == 0)
+            mask[np.logical_and(img<thresh, mask==0)] = 1
+    elif method=='percentile':
+        if bright_background:
+            perc = np.percentile(img, 100-percentile)
+            # only set background where there is currently no object (mask == 0)
+            mask[np.logical_and(img>perc, mask==0)] = 1
+        else:
+            perc = np.percentile(img, percentile)
+            # only set background where there is currently no object (mask == 0)
+            mask[np.logical_and(img<perc, mask==0)] = 1
+
+    elif method=='local_otsu':
+        from skimage.filters.rank import otsu
+        from skimage.morphology import disk, ball
+        # rank filters take 2D or 3D only
+        selem = disk(radius) if img.ndim == 2 else ball(radius)
+        # rank.otsu gives a threshold per pixel, so compare the image to it
+        img16 = img.astype(np.uint16)
+        local_otsu = otsu(img16, selem)
+        if bright_background:
+            mask[np.logical_and(img16>local_otsu, mask==0)] = 1
+        else:
+            mask[np.logical_and(img16<local_otsu, mask==0)] = 1
+
+    return mask
