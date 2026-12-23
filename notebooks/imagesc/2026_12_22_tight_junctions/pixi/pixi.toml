@@ -1,0 +1,23 @@
+[workspace]
+name = "tight-junctions"
+description = "Kernel for 10_to_channels: tnia-python from this checkout."
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+version = "0.1.0"
+
+[dependencies]
+python = "3.12.*"
+numpy = "*"
+tifffile = "*"
+matplotlib = "*"
+scipy = "*"
+scikit-image = "*"
+ipykernel = "*"
+
+[pypi-dependencies]
+# Editable: open_ij_channels and save_cyx are not on PyPI yet.
+tnia-python = { path = "../../../..", editable = true }
+
+[tasks]
+register-kernel = """python -m ipykernel install --user \
+    --name=tight-junctions --display-name 'tight junctions (tnia-python)'"""
