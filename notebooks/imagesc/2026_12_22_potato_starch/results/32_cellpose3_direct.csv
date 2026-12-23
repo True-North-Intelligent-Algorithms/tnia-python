@@ -1,0 +1,2 @@
+method,image,objects,runs,warmup_s,average_s,fastest_s,slowest_s,error
+cellpose3,F 5-80 Photo 10.jpg,378,3,17.01890319999984,2.2169128666666893,2.196977600000082,2.2466845999999805,

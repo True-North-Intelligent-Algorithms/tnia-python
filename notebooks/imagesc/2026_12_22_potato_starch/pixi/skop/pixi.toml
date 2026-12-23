@@ -1,0 +1,26 @@
+[workspace]
+name = "potato-starch-skop"
+description = "Host for 30_ and 34_: scikit-ops runs each segmenter in its own environment."
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+version = "0.1.0"
+
+# Lean, as scikit-ops' pixi/examples: no torch, no TensorFlow here. The ops
+# run in ~/.local/share/appose/scikit-ops--<env>, built on first use.
+
+[dependencies]
+python = "3.12.*"
+numpy = "*"
+pillow = "*"
+ipykernel = "*"
+jupyterlab = "*"
+
+[pypi-dependencies]
+# The release Fiji's "Time all segmenters" ran: same ops, same environments
+# (scikit-ops--pytorch, --cellpose3, --stardist-tf pin 0.1.0.dev13 too).
+scikit-ops = "==0.1.0.dev13"
+
+[tasks]
+register-kernel = """python -m ipykernel install --user \
+    --name=potato-starch-skop --display-name 'potato starch (scikit-ops)'"""
+lab = { cmd = "jupyter lab", cwd = "../.." }
