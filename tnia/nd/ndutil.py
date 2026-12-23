@@ -72,8 +72,25 @@ def makergb(r,g,b):
     b=(255.*b/b.max()).astype('uint8')
 
     rgb=np.stack([r,g,b])
-    
+
     return np.transpose(rgb,(1,2,0))
+
+def rgb_slices_to_channels(rgb):
+    """Undo channels that were saved as RGB, one channel per slice, each drawn in its own colour.
+
+    Each slice's value is its brightest RGB component, which is exact when the colour has a 255 in it
+    (red, green, blue, yellow-green ...).
+
+    Args:
+        rgb (numpy array): (N, Y, X, 3), one slice per channel
+
+    Returns:
+        [numpy array, list]: (N, Y, X) channels, and the (r, g, b) colour of each
+    """
+    channels = rgb.max(axis=-1)
+    sums = rgb.reshape(rgb.shape[0], -1, 3).sum(axis=1, dtype=np.float64)
+    colors = [tuple(int(round(255*c/s.max())) for c in s) if s.max() > 0 else (255, 255, 255) for s in sums]
+    return channels, colors
 
 def get_max_img_shape_2d(images):
     """
